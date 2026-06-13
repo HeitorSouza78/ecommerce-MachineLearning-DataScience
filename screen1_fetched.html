@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Simulador de Cenários (What-If)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed-dim": "#c3c0ff",
+                      "surface": "#f8f9ff",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "surface-variant": "#d3e4fe",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "on-background": "#0b1c30",
+                      "on-tertiary-container": "#ffd4a4",
+                      "secondary": "#006c49",
+                      "on-error": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-fixed": "#2a1700",
+                      "on-tertiary": "#ffffff",
+                      "surface-tint": "#4d44e3",
+                      "on-secondary-container": "#00714d",
+                      "on-error-container": "#93000a",
+                      "secondary-container": "#6cf8bb",
+                      "secondary-fixed-dim": "#4edea3",
+                      "outline-variant": "#c7c4d8",
+                      "primary-fixed": "#e2dfff",
+                      "error": "#ba1a1a",
+                      "on-primary": "#ffffff",
+                      "surface-container": "#e5eeff",
+                      "error-container": "#ffdad6",
+                      "on-secondary-fixed-variant": "#005236",
+                      "on-surface-variant": "#464555",
+                      "primary": "#3525cd",
+                      "inverse-primary": "#c3c0ff",
+                      "on-secondary-fixed": "#002113",
+                      "outline": "#777587",
+                      "background": "#f8f9ff",
+                      "surface-bright": "#f8f9ff",
+                      "tertiary": "#684000",
+                      "on-surface": "#0b1c30",
+                      "on-primary-fixed": "#0f0069",
+                      "inverse-on-surface": "#eaf1ff",
+                      "on-primary-container": "#dad7ff",
+                      "surface-container-high": "#dce9ff",
+                      "surface-container-low": "#eff4ff",
+                      "tertiary-fixed": "#ffddb8",
+                      "surface-container-highest": "#d3e4fe",
+                      "primary-container": "#4f46e5",
+                      "surface-dim": "#cbdbf5",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-container": "#885500",
+                      "on-primary-fixed-variant": "#3323cc",
+                      "inverse-surface": "#213145",
+                      "secondary-fixed": "#6ffbbe"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "container-padding": "24px",
+                      "sidebar-width": "260px",
+                      "card-gap": "20px",
+                      "unit": "4px",
+                      "gutter": "16px"
+              },
+              "fontFamily": {
+                      "body-lg": ["Inter"],
+                      "code-sm": ["Geist"],
+                      "headline-lg": ["Inter"],
+                      "body-md": ["Inter"],
+                      "display-metrics": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "label-md": ["Inter"]
+              },
+              "fontSize": {
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "code-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                      "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "display-metrics": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-md": ["18px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        
+        /* Custom scrollbar for data density feel */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c7c4d8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #777587; }
+        
+        /* Slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #3525cd; /* primary */
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #c7c4d8; /* outline-variant */
+            border-radius: 2px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex w-full min-h-screen overflow-x-hidden">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full flex flex-col z-50 docked left-0 h-screen w-[260px] bg-inverse-surface shadow-sm transition-all duration-200 ease-in-out hidden md:flex">
+<div class="px-gutter py-6 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl">analytics</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-white tracking-tight">PriceEngine</h1>
+<p class="font-label-md text-label-md text-surface-variant/70">B2B Analytical Suite</p>
+</div>
+</div>
+<button class="mx-4 my-4 bg-primary text-white py-2 px-4 rounded font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            New Simulation
+        </button>
+<div class="flex-1 overflow-y-auto mt-2">
+<ul class="space-y-1">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-surface-variant/70 hover:text-surface-variant hover:bg-white/10 transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                        Dashboard
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-surface-variant/70 hover:text-surface-variant hover:bg-white/10 transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">thermostat</span>
+                        Inventory Heatmap
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-surface-variant/70 hover:text-surface-variant hover:bg-white/10 transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+                        Traffic Performance
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-primary-fixed-dim border-l-4 border-primary font-bold bg-white/5 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">psychology</span>
+                        XAI Explainer
+                    </a>
+</li>
+</ul>
+</div>
+<div class="mt-auto mb-4 border-t border-white/10 pt-4">
+<ul class="space-y-1">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-surface-variant/70 hover:text-surface-variant hover:bg-white/10 transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">settings</span>
+                        Settings
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-surface-variant/70 hover:text-surface-variant hover:bg-white/10 transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">help</span>
+                        Support
+                    </a>
+</li>
+</ul>
+</div>
+</nav>
+<!-- Main Layout Content -->
+<div class="flex-1 flex flex-col md:ml-[260px] min-h-screen">
+<!-- TopAppBar -->
+<header class="docked top-0 full-width bg-surface border-b border-outline-variant flat no shadows flex justify-between items-center w-full px-gutter h-16 sticky z-40">
+<div class="flex items-center gap-2 md:hidden">
+<button class="text-on-surface-variant p-2">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface">PriceEngine</h1>
+</div>
+<div class="hidden md:flex items-center border border-outline-variant rounded bg-surface-container-lowest px-3 py-1.5 w-64">
+<span class="material-symbols-outlined text-outline text-sm mr-2">search</span>
+<input class="bg-transparent border-none outline-none text-body-md w-full focus:ring-0 p-0 text-on-surface placeholder:text-outline-variant" placeholder="Search parameters..." type="text"/>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-opacity active:opacity-80">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-opacity active:opacity-80">
+<span class="material-symbols-outlined">calendar_today</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-opacity active:opacity-80">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 p-container-padding overflow-y-auto">
+<!-- Page Header -->
+<div class="mb-6 flex justify-between items-end">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">SIMULADOR DE CENÁRIOS (WHAT-IF)</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Model impact of pricing and marketing adjustments.</p>
+</div>
+<div class="flex gap-3">
+<button class="px-4 py-2 border border-outline-variant text-on-surface rounded font-label-md text-label-md hover:bg-surface-container-lowest transition-colors bg-white">
+                        Reset Defaults
+                    </button>
+<button class="px-4 py-2 bg-primary text-white rounded font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm">
+                        Apply Scenario
+                    </button>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-card-gap">
+<!-- Left Column: KPIs & Chart (Spans 8 or 9 columns) -->
+<div class="xl:col-span-8 flex flex-col gap-card-gap">
+<!-- KPI Cards Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-card-gap">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-[0_4px_12px_rgba(0,0,0,0.02)]">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Receita Projetada</h3>
+<span class="material-symbols-outlined text-outline-variant text-sm cursor-help" title="Estimated total revenue based on current multipliers">info</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-metrics text-display-metrics text-on-surface tracking-tight">$1.2M</span>
+</div>
+<div class="mt-2 flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-secondary-container/30 text-secondary font-label-md text-[10px] flex items-center gap-0.5">
+<span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+                                    +5.2%
+                                </span>
+<span class="font-body-md text-code-sm text-outline">vs. Baseline</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-[0_4px_12px_rgba(0,0,0,0.02)]">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Lucro Líquido Projetado</h3>
+<span class="material-symbols-outlined text-outline-variant text-sm cursor-help">info</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-metrics text-display-metrics text-on-surface tracking-tight">$450k</span>
+</div>
+<div class="mt-2 flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-error-container/50 text-error font-label-md text-[10px] flex items-center gap-0.5">
+<span class="material-symbols-outlined" style="font-size: 12px;">trending_down</span>
+                                    -2.1%
+                                </span>
+<span class="font-body-md text-code-sm text-outline">vs. Baseline</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-[0_4px_12px_rgba(0,0,0,0.02)]">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Margem Real</h3>
+<span class="material-symbols-outlined text-outline-variant text-sm cursor-help">info</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-metrics text-display-metrics text-on-surface tracking-tight">32%</span>
+</div>
+<div class="mt-2 flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-secondary-container/30 text-secondary font-label-md text-[10px] flex items-center gap-0.5">
+<span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+                                    +0.5%
+                                </span>
+<span class="font-body-md text-code-sm text-outline">vs. Baseline</span>
+</div>
+</div>
+</div>
+<!-- Chart Container -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-[0_4px_12px_rgba(0,0,0,0.02)] flex-1 min-h-[400px] flex flex-col">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Curva de Receita vs. Curva de Lucro</h3>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+<span class="font-label-md text-label-md text-on-surface-variant">Receita</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-secondary-fixed-dim"></div>
+<span class="font-label-md text-label-md text-on-surface-variant">Lucro</span>
+</div>
+</div>
+</div>
+<!-- Simulated Chart Area (Using borders and simple divs for a minimalist wireframe look of a line chart grid) -->
+<div class="flex-1 relative w-full border-l border-b border-outline-variant/50 mt-2">
+<!-- Y-Axis Labels -->
+<div class="absolute -left-10 bottom-0 top-0 flex flex-col justify-between text-code-sm text-outline pb-6">
+<span>1.5M</span>
+<span>1.0M</span>
+<span>500k</span>
+<span>0</span>
+</div>
+<!-- Grid Lines -->
+<div class="absolute inset-0 flex flex-col justify-between pb-6">
+<div class="w-full border-t border-outline-variant/20"></div>
+<div class="w-full border-t border-outline-variant/20"></div>
+<div class="w-full border-t border-outline-variant/20"></div>
+<div class="w-full border-t-0"></div>
+</div>
+<!-- SVG for actual lines -->
+<svg class="absolute inset-0 w-full h-[calc(100%-24px)]" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Revenue Line (Indigo) -->
+<path d="M 0,80 Q 20,70 40,65 T 80,40 T 100,20" fill="none" stroke="#3525cd" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+<circle cx="100" cy="20" fill="#3525cd" r="3" vector-effect="non-scaling-stroke"></circle>
+<!-- Profit Line (Emerald) -->
+<path d="M 0,90 Q 20,85 40,82 T 80,75 T 100,60" fill="none" stroke="#4edea3" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+<circle cx="100" cy="60" fill="#4edea3" r="3" vector-effect="non-scaling-stroke"></circle>
+</svg>
+<!-- X-Axis Labels -->
+<div class="absolute bottom-0 left-0 right-0 flex justify-between text-code-sm text-outline translate-y-6">
+<span>Day 1</span>
+<span>Day 10</span>
+<span>Day 20</span>
+<span>Day 30</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Interactive Controls (Spans 4 columns) -->
+<div class="xl:col-span-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 shadow-[0_4px_12px_rgba(0,0,0,0.02)] sticky top-[88px]">
+<div class="mb-6 flex items-center gap-2 border-b border-outline-variant/50 pb-4">
+<span class="material-symbols-outlined text-primary">tune</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Simulation Parameters</h3>
+</div>
+<!-- Slider 1 -->
+<div class="mb-8">
+<div class="flex justify-between items-center mb-4">
+<label class="font-label-md text-label-md text-on-surface font-medium">Ajuste de Preço (%)</label>
+<span class="bg-surface-container px-2 py-1 rounded font-code-sm text-code-sm text-primary font-bold" id="val-price">+15%</span>
+</div>
+<input class="w-full" max="50" min="-20" oninput="document.getElementById('val-price').innerText = (this.value &gt; 0 ? '+' : '') + this.value + '%'" type="range" value="15"/>
+<div class="flex justify-between mt-2 font-code-sm text-[10px] text-outline">
+<span>-20%</span>
+<span>0%</span>
+<span>+50%</span>
+</div>
+</div>
+<!-- Slider 2 -->
+<div class="mb-8">
+<div class="flex justify-between items-center mb-4">
+<label class="font-label-md text-label-md text-on-surface font-medium">Multiplicador de CAC Meta Ads</label>
+<span class="bg-surface-container px-2 py-1 rounded font-code-sm text-code-sm text-primary font-bold" id="val-cac">1.2x</span>
+</div>
+<input class="w-full" max="3" min="0.5" oninput="document.getElementById('val-cac').innerText = this.value + 'x'" step="0.1" type="range" value="1.2"/>
+<div class="flex justify-between mt-2 font-code-sm text-[10px] text-outline">
+<span>0.5x</span>
+<span>1.0x</span>
+<span>3.0x</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded mt-6 border border-surface-dim">
+<h4 class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined" style="font-size: 16px;">lightbulb</span>
+                                Insight Automático
+                            </h4>
+<p class="font-body-md text-code-sm text-on-surface leading-relaxed">
+                                Aumentar o preço em <strong class="text-primary">15%</strong> compensa o multiplicador de CAC de <strong class="text-primary">1.2x</strong>, mantendo a margem real estável enquanto impulsiona a receita bruta.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
